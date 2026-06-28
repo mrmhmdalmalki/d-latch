@@ -1,0 +1,64 @@
+% ============================================================
+%  D latch (gated / transparent) - logic diagram, 4-NAND.
+%      N1 = NAND(D, E)
+%      N2 = NAND(N1, E)
+%      N3 = NAND(N1, N4) = Q          (N3,N4 = NAND SR latch)
+%      N4 = NAND(N2, N3) = Qbar
+%  E=1: Q follows D (transparent).   E=0: Q holds (memory).
+%  Only one crossing in the whole figure - the N3/N4 cross-couple.
+%  Compile:  pdflatex circuit.tex
+% ============================================================
+\documentclass[border=20pt]{standalone}
+\usepackage{circuitikz}
+\usepackage{amsmath}
+\usetikzlibrary{calc}
+
+\begin{document}
+\begin{circuitikz}[line width=1.1pt, scale=1.0, transform shape]
+  \ctikzset{logic ports=american, logic ports/thickness=1.1}
+
+  \node[nand port] (n1) at (3.2, 5.0) {};
+  \node[nand port] (n2) at (5.6, 1.6) {};
+  \node[nand port] (n3) at (9.8, 4.0) {};   % -> Q
+  \node[nand port] (n4) at (9.8,-0.2) {};   % -> Qbar
+  \node[below=2pt,font=\scriptsize] at (n1.south) {N1};
+  \node[below=2pt,font=\scriptsize] at (n2.south) {N2};
+  \node[below=2pt,font=\scriptsize] at (n3.south) {N3};
+  \node[below=2pt,font=\scriptsize] at (n4.south) {N4};
+
+  % ---------- D ----------
+  \draw (n1.in 1) -- ++(-5.0,0) node[ocirc]{} node[left]{$D$};
+
+  % ---------- E bus -> N1.in2 and N2.in2 ----------
+  \coordinate (busx) at (1.3,0);
+  \draw (n1.in 2) -- (busx |- n1.in 2) coordinate (eN1);
+  \draw (n2.in 2) -- (busx |- n2.in 2) coordinate (eN2);
+  \draw (eN1) -- (eN2);                                   % vertical E bus
+  \coordinate (eIn) at (-1.6,3.0);
+  \draw (eIn) node[ocirc]{} node[left]{$E$} -- (eIn -| busx);
+  \fill (eIn -| busx) circle (2pt);
+
+  % ---------- N1 out -> N2.in1 (down) and N3.in1 (across the top) ----------
+  \draw (n1.out) -- (4.3,5.0) coordinate (f1);   \fill (f1) circle (2pt);
+  \draw (f1) |- (n2.in 1);
+  \draw (f1) -- (8.6,5.0) |- (n3.in 1);
+
+  % ---------- N2 out -> N4.in1 ----------
+  \draw (n2.out) -- (8.0,1.6) |- (n4.in 1);
+
+  % ---------- cross-couple stubs (lower inputs of N3, N4) ----------
+  \draw (n3.in 2) -- ++(-1.0,0) coordinate (n3b);   % N3 lower input <- Qbar
+  \draw (n4.in 2) -- ++(-0.6,0) coordinate (n4b);   % N4 lower input <- Q
+
+  % ---------- outputs + cross-couple ----------
+  \draw (n3.out) -- ++(0.6,0) coordinate (qtap)  -- (13.2,4.0)  node[ocirc]{} node[right]{$Q$};
+  \draw (n4.out) -- ++(1.0,0) coordinate (qbtap) -- (13.2,-0.2) node[ocirc]{} node[right]{$\overline{Q}$};
+  \fill (qtap) circle (2pt);  \fill (qbtap) circle (2pt);
+
+  \coordinate (cyhi) at (0, 1.9);   % Qbar feedback channel
+  \coordinate (cylo) at (0, 0.5);   % Q    feedback channel
+  \draw (qtap)  -- (qtap  |- cylo) -- (n4b |- cylo) -- (n4b);   % Q    -> N4 lower input
+  \draw (qbtap) -- (qbtap |- cyhi) -- (n3b |- cyhi) -- (n3b);   % Qbar -> N3 lower input
+
+\end{circuitikz}
+\end{document}

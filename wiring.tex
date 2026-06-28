@@ -1,0 +1,53 @@
+% ============================================================
+%  D latch - board-level wiring diagram.
+%  Four finished NAND-gate boards wired as the gated D latch:
+%      N1 = NAND(D, E),  N2 = NAND(N1, E),
+%      N3 = NAND(N1, N4) = Q,  N4 = NAND(N2, N3) = Qbar.
+%  All four share one +5 V rail and one GND.
+%  Compile:  pdflatex wiring.tex
+% ============================================================
+\documentclass[border=16pt]{standalone}
+\usepackage{circuitikz}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+
+\tikzset{brd/.style={thick, rounded corners=3pt, fill=blue!6}}
+
+\begin{document}
+\begin{tikzpicture}[line width=1.1pt, font=\sffamily]
+
+  % ---------- four NAND boards ----------
+  \draw[brd] (1.6,3.4) rectangle (4.0,5.0);  \node[font=\bfseries] at (2.8,4.2){NAND}; \node[font=\footnotesize] at (2.8,3.75){N1};
+  \draw[brd] (4.8,0.4) rectangle (7.2,2.0);  \node[font=\bfseries] at (6.0,1.2){NAND}; \node[font=\footnotesize] at (6.0,0.75){N2};
+  \draw[brd] (9.4,2.6) rectangle (11.8,4.2); \node[font=\bfseries] at (10.6,3.4){NAND}; \node[font=\footnotesize] at (10.6,2.95){N3};
+  \draw[brd] (9.4,-2.6) rectangle (11.8,-1.0);\node[font=\bfseries] at (10.6,-1.8){NAND};\node[font=\footnotesize] at (10.6,-2.25){N4};
+
+  % ---------- inputs D and E ----------
+  \draw (-3.2,4.7) node[ocirc]{} node[left]{$D$} -- (1.6,4.7);
+  \draw (-1.0,3.7) -- (-1.0,0.7);                        % E bus
+  \draw (-3.2,2.2) node[ocirc]{} node[left]{$E$} -- (-1.0,2.2);
+  \fill (-1.0,2.2) circle (2.4pt);
+  \draw (-1.0,3.7) -- (1.6,3.7);                         % E -> N1
+  \draw (-1.0,0.7) -- (4.8,0.7);                         % E -> N2
+
+  % ---------- N1 output -> N2 and N3 ----------
+  \draw (4.0,4.2) -- (4.4,4.2) coordinate(n1o); \fill (n1o) circle(2.4pt);
+  \draw (n1o) -- (4.4,1.6) -- (4.8,1.6);                 % N1 -> N2 (upper input)
+  \draw (n1o) -- (8.6,4.2) -- (8.6,3.8) -- (9.4,3.8);    % N1 -> N3 (upper input)
+
+  % ---------- N2 output -> N4 ----------
+  \draw (7.2,1.2) -- (8.6,1.2) -- (8.6,-1.4) -- (9.4,-1.4);
+
+  % ---------- outputs + cross-coupling ----------
+  \draw (11.8,3.4) -- (12.7,3.4) coordinate(qt) -- (14.8,3.4) node[ocirc]{} node[right]{$Q$};
+  \draw (11.8,-1.8) -- (13.3,-1.8) coordinate(qbt) -- (14.8,-1.8) node[ocirc]{} node[right]{$\overline{Q}$};
+  \fill (qt) circle(2.4pt); \fill (qbt) circle(2.4pt);
+  \draw[violet!70] (qt) -- (12.7,0.4) -- (8.9,0.4) -- (8.9,-2.2) -- (9.4,-2.2);   % Q -> N4
+  \draw[orange!80!black] (qbt) -- (13.3,-0.2) -- (9.2,-0.2) -- (9.2,3.0) -- (9.4,3.0); % Qbar -> N3
+
+  \node[anchor=west,font=\footnotesize\itshape,text width=15cm] at (-3.2,-3.6)
+        {N3,N4 cross-coupled = the memory; N1,N2 steer $D$ into it when $E$\,=\,1.
+         Power pins left out: every NAND board also connects to +5\,V and GND.};
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,25 @@
+% ============================================================
+%  D latch - block symbol.
+%  Compile:  pdflatex symbol.tex
+% ============================================================
+\documentclass[border=14pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\begin{document}
+\begin{tikzpicture}[line width=1.1pt, font=\sffamily]
+  \draw[thick, rounded corners=2pt, fill=blue!4] (0,0) rectangle (3.2,3.2);
+  \node[font=\bfseries] at (1.6,2.55) {D};
+  \node[font=\bfseries] at (1.6,2.0)  {latch};
+  % inputs
+  \draw (-1.1,2.4) node[left]{$D$} -- (0,2.4);
+  \draw (-1.1,0.8) node[left]{$E$} -- (0,0.8);
+  \node[anchor=west,font=\footnotesize] at (0.1,2.4) {D};
+  \node[anchor=west,font=\footnotesize] at (0.1,0.8) {E};
+  % outputs
+  \draw (3.2,2.4) -- (4.3,2.4) node[right]{$Q$};
+  \draw (3.2,0.8) -- (4.3,0.8) node[right]{$\overline{Q}$};
+  \node[anchor=east,font=\footnotesize] at (3.1,2.4) {Q};
+  \node[anchor=east,font=\footnotesize] at (3.1,0.8) {$\overline{\mathrm Q}$};
+  \node[font=\scriptsize,anchor=north] at (1.6,-0.15) {E\,=\,enable};
+\end{tikzpicture}
+\end{document}
