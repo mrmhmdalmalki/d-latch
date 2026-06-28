@@ -5,60 +5,66 @@
 %      N3 = NAND(N1, N4) = Q          (N3,N4 = NAND SR latch)
 %      N4 = NAND(N2, N3) = Qbar
 %  E=1: Q follows D (transparent).   E=0: Q holds (memory).
-%  Only one crossing in the whole figure - the N3/N4 cross-couple.
+%  Spacious: every routed pin has its own straight lead, jogs happen
+%  away from the gate bodies, labels sit on white backing.  Only the
+%  N3/N4 cross-couple crosses.
 %  Compile:  pdflatex circuit.tex
 % ============================================================
-\documentclass[border=20pt]{standalone}
+\documentclass[border=30pt]{standalone}
 \usepackage{circuitikz}
 \usepackage{amsmath}
 \usetikzlibrary{calc}
 
 \begin{document}
-\begin{circuitikz}[line width=1.1pt, scale=1.0, transform shape]
-  \ctikzset{logic ports=american, logic ports/thickness=1.1}
+\begin{circuitikz}[line width=1.2pt, scale=1.15, transform shape]
+  \ctikzset{logic ports=american, logic ports/thickness=1.2}
 
-  \node[nand port] (n1) at (3.2, 5.0) {};
-  \node[nand port] (n2) at (5.6, 1.6) {};
-  \node[nand port] (n3) at (9.8, 4.0) {};   % -> Q
-  \node[nand port] (n4) at (9.8,-0.2) {};   % -> Qbar
-  \node[below=2pt,font=\scriptsize] at (n1.south) {N1};
-  \node[below=2pt,font=\scriptsize] at (n2.south) {N2};
-  \node[below=2pt,font=\scriptsize] at (n3.south) {N3};
-  \node[below=2pt,font=\scriptsize] at (n4.south) {N4};
+  \node[nand port] (n1) at (4.5, 7.0) {};
+  \node[nand port] (n2) at (8.0, 2.2) {};
+  \node[nand port] (n3) at (14.0, 5.6) {};   % -> Q
+  \node[nand port] (n4) at (14.0,-0.3) {};   % -> Qbar
+  \node[font=\scriptsize, fill=white, inner sep=1.4pt] at (4.5, 5.9) {N1};
+  \node[font=\scriptsize, fill=white, inner sep=1.4pt] at (8.0, 1.1) {N2};
+  \node[font=\scriptsize, fill=white, inner sep=1.4pt] at (14.0, 4.5) {N3};
+  \node[font=\scriptsize, fill=white, inner sep=1.4pt] at (14.0,-1.4) {N4};
 
   % ---------- D ----------
-  \draw (n1.in 1) -- ++(-5.0,0) node[ocirc]{} node[left]{$D$};
+  \draw (n1.in 1) -- ++(-5.2,0) node[ocirc]{} node[left]{$D$};
 
   % ---------- E bus -> N1.in2 and N2.in2 ----------
-  \coordinate (busx) at (1.3,0);
+  \coordinate (busx) at (1.8,0);
   \draw (n1.in 2) -- (busx |- n1.in 2) coordinate (eN1);
   \draw (n2.in 2) -- (busx |- n2.in 2) coordinate (eN2);
-  \draw (eN1) -- (eN2);                                   % vertical E bus
-  \coordinate (eIn) at (-1.6,3.0);
+  \draw (eN1) -- (eN2);
+  \coordinate (eIn) at (-1.2,4.3);
   \draw (eIn) node[ocirc]{} node[left]{$E$} -- (eIn -| busx);
-  \fill (eIn -| busx) circle (2pt);
+  \fill (eIn -| busx) circle (2.4pt);
+
+  % ---------- straight leads on every routed pin ----------
+  \draw (n2.in 1) -- ++(-1.2,0) coordinate (n2a);
+  \draw (n3.in 1) -- ++(-1.2,0) coordinate (n3a);
+  \draw (n4.in 1) -- ++(-1.6,0) coordinate (n4a);
+  \draw (n3.in 2) -- ++(-2.2,0) coordinate (n3b);
+  \draw (n4.in 2) -- ++(-1.0,0) coordinate (n4b);
 
   % ---------- N1 out -> N2.in1 (down) and N3.in1 (across the top) ----------
-  \draw (n1.out) -- (4.3,5.0) coordinate (f1);   \fill (f1) circle (2pt);
-  \draw (f1) |- (n2.in 1);
-  \draw (f1) -- (8.6,5.0) |- (n3.in 1);
+  % (arrive at every lead end VERTICALLY -> a clean right-angle, never a backtrack)
+  \draw (n1.out) -- ++(0.9,0) coordinate (f1);   \fill (f1) circle (2.4pt);
+  \draw (f1) -- (n2a |- f1) -- (n2a);
+  \draw (f1) -- (n3a |- f1) -- (n3a);
 
   % ---------- N2 out -> N4.in1 ----------
-  \draw (n2.out) -- (8.0,1.6) |- (n4.in 1);
-
-  % ---------- cross-couple stubs (lower inputs of N3, N4) ----------
-  \draw (n3.in 2) -- ++(-1.0,0) coordinate (n3b);   % N3 lower input <- Qbar
-  \draw (n4.in 2) -- ++(-0.6,0) coordinate (n4b);   % N4 lower input <- Q
+  \draw (n2.out) -- (n4a |- n2.out) -- (n4a);
 
   % ---------- outputs + cross-couple ----------
-  \draw (n3.out) -- ++(0.6,0) coordinate (qtap)  -- (13.2,4.0)  node[ocirc]{} node[right]{$Q$};
-  \draw (n4.out) -- ++(1.0,0) coordinate (qbtap) -- (13.2,-0.2) node[ocirc]{} node[right]{$\overline{Q}$};
-  \fill (qtap) circle (2pt);  \fill (qbtap) circle (2pt);
+  \draw (n3.out) -- ++(0.9,0) coordinate (qt)  -- ++(3.8,0) node[ocirc]{} node[right]{$Q$};
+  \draw (n4.out) -- ++(1.4,0) coordinate (qbt) -- ++(3.3,0) node[ocirc]{} node[right]{$\overline{Q}$};
+  \fill (qt) circle (2.4pt);  \fill (qbt) circle (2.4pt);
 
-  \coordinate (cyhi) at (0, 1.9);   % Qbar feedback channel
-  \coordinate (cylo) at (0, 0.5);   % Q    feedback channel
-  \draw (qtap)  -- (qtap  |- cylo) -- (n4b |- cylo) -- (n4b);   % Q    -> N4 lower input
-  \draw (qbtap) -- (qbtap |- cyhi) -- (n3b |- cyhi) -- (n3b);   % Qbar -> N3 lower input
+  \coordinate (cylo) at (0, 1.5);   % Q    feedback channel
+  \coordinate (cyhi) at (0, 3.0);   % Qbar feedback channel
+  \draw (qt)  -- (qt  |- cylo) -- (n4b |- cylo) -- (n4b);   % Q    -> N4 lower input
+  \draw (qbt) -- (qbt |- cyhi) -- (n3b |- cyhi) -- (n3b);   % Qbar -> N3 lower input
 
 \end{circuitikz}
 \end{document}
