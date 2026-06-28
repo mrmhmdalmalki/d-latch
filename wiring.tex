@@ -36,13 +36,13 @@
   \draw (n1o) -- (8.6,4.2) -- (8.6,3.8) -- (9.4,3.8);    % N1 -> N3 (upper input)
 
   % ---------- N2 output -> N4 ----------
-  \draw (7.2,1.2) -- (8.6,1.2) -- (8.6,-1.4) -- (9.4,-1.4);
+  \draw (7.2,1.2) -- (8.0,1.2) -- (8.0,-1.4) -- (9.4,-1.4);
 
   % ---------- outputs + cross-coupling ----------
   \draw (11.8,3.4) -- (12.7,3.4) coordinate(qt) -- (14.8,3.4) node[ocirc]{} node[right]{$Q$};
   \draw (11.8,-1.8) -- (13.3,-1.8) coordinate(qbt) -- (14.8,-1.8) node[ocirc]{} node[right]{$\overline{Q}$};
   \fill (qt) circle(2.4pt); \fill (qbt) circle(2.4pt);
-  \draw[violet!70] (qt) -- (12.7,0.4) -- (8.9,0.4) -- (8.9,-2.2) -- (9.4,-2.2);   % Q -> N4
+  \draw[violet!70] (qt) -- (12.7,0.4) -- (8.7,0.4) -- (8.7,-2.2) -- (9.4,-2.2);   % Q -> N4
   \draw[orange!80!black] (qbt) -- (13.3,-0.2) -- (9.2,-0.2) -- (9.2,3.0) -- (9.4,3.0); % Qbar -> N3
 
   \node[anchor=west,font=\footnotesize\itshape,text width=15cm] at (-3.2,-3.6)

@@ -17,7 +17,7 @@
 
 \begin{document}
 \begin{circuitikz}[line width=1.1pt, scale=1.15, transform shape]
-  \ctikzset{logic ports=american, logic ports/thickness=1.1}
+  \ctikzset{logic ports=american, logic ports/thickness=1}
 
   \node[nand port] (n1) at (4.5, 7.0) {};
   \node[nand port] (n2) at (8.0, 2.2) {};
@@ -58,7 +58,9 @@
 
   % ---------- outputs + cross-couple ----------
   \draw (n3.out) -- ++(0.9,0) coordinate (qt)  -- ++(3.8,0) node[ocirc]{} node[right]{$Q$};
-  \draw (n4.out) -- ++(1.4,0) coordinate (qbt) -- ++(3.3,0) node[ocirc]{} node[right]{$\overline{Q}$};
+  % Qbar taps further right so its feedback riser sits well clear of the Q riser
+  % (terminals stay aligned: Q and Qbar both end +4.7 from their gate outputs)
+  \draw (n4.out) -- ++(2.2,0) coordinate (qbt) -- ++(2.5,0) node[ocirc]{} node[right]{$\overline{Q}$};
   \fill (qt) circle (2.4pt);  \fill (qbt) circle (2.4pt);
 
   \coordinate (cylo) at (0, 1.5);   % Q    feedback channel
